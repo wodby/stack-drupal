@@ -39,6 +39,7 @@ start with Wodby CI build configuration:
 - [PostgreSQL service](https://github.com/wodby/service-postgres)
 - [Cloud MariaDB service](https://github.com/wodby/service-cloud-mariadb)
 - [Cloud MySQL service](https://github.com/wodby/service-cloud-mysql)
+- [OpenTelemetry Collector service](https://github.com/wodby/service-opentelemetry-collector)
 
 ## Stack entries
 
@@ -46,7 +47,7 @@ start with Wodby CI build configuration:
 
 | Component / service | Default configuration |
 | --- | --- |
-| PHP<br>`php` | required; enabled by default; volumes: `files` 10 GB; links: `db` → `mariadb`, `files` → `files-nfs`, `solr` → `solr`, `redis` → `valkey`, `sendmail` → `mailpit` |
+| PHP<br>`php` | required; enabled by default; volumes: `files` 10 GB; links: `db` → `mariadb`, `files` → `files-nfs`, `solr` → `solr`, `redis` → `valkey`, `sendmail` → `mailpit`, `otel` → `otel-collector` |
 | Vinyl<br>`vinyl` | optional; enabled by default; links: `backend` → `nginx` |
 | Nginx<br>`nginx` | required; enabled by default; links: `backend` → `php` |
 | MariaDB<br>`mariadb` | optional; enabled by default; volumes: `data` 10 GB |
@@ -60,6 +61,7 @@ start with Wodby CI build configuration:
 | PostgreSQL<br>`postgres` | optional; disabled by default; volumes: `data` 10 GB |
 | Cloud MariaDB<br>`cloud-mariadb` | optional; disabled by default |
 | Cloud MySQL<br>`cloud-mysql` | optional; disabled by default |
+| OpenTelemetry Collector<br>`otel-collector` | optional; disabled by default |
 
 Manifest: [`11/stack.yml`](11/stack.yml)
 
@@ -67,7 +69,7 @@ Manifest: [`11/stack.yml`](11/stack.yml)
 
 | Component / service | Default configuration |
 | --- | --- |
-| PHP<br>`php` | required; enabled by default; volumes: `files` 20 GB; links: `db` → `mariadb`, `files` → `files-nfs`, `solr` → `solr`, `redis` → `valkey`, `sendmail` → `opensmtpd` |
+| PHP<br>`php` | required; enabled by default; volumes: `files` 20 GB; links: `db` → `mariadb`, `files` → `files-nfs`, `solr` → `solr`, `redis` → `valkey`, `sendmail` → `opensmtpd`, `otel` → `otel-collector` |
 | Vinyl<br>`vinyl` | optional; enabled by default; links: `backend` → `nginx` |
 | Nginx<br>`nginx` | required; enabled by default; links: `backend` → `php` |
 | MariaDB<br>`mariadb` | optional; enabled by default; volumes: `data` 10 GB |
@@ -80,6 +82,7 @@ Manifest: [`11/stack.yml`](11/stack.yml)
 | PostgreSQL<br>`postgres` | optional; disabled by default; volumes: `data` 10 GB |
 | Cloud MariaDB<br>`cloud-mariadb` | optional; disabled by default |
 | Cloud MySQL<br>`cloud-mysql` | optional; disabled by default |
+| OpenTelemetry Collector<br>`otel-collector` | optional; disabled by default |
 
 Manifest: [`10/stack.yml`](10/stack.yml)
 
