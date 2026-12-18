@@ -1,0 +1,156 @@
+name: drupal12
+icon: drupal
+docs: https://wodby.com/docs/2.0/stacks/catalog/drupal/
+title: Drupal 12
+category: cms
+
+services:
+- name: php
+  title: PHP
+  service: drupal12-php
+  required: true
+  # Drupal 12 requires PHP 8.5.
+  options:
+  - version: '8.5'
+    default: true
+  derivatives:
+  - name: sshd
+    service: drupal12-php-sshd
+  volumes:
+  - name: files
+    size: 10
+  links:
+  - name: db
+    service: mariadb
+  - name: files
+    service: files-nfs
+  - name: solr
+    service: solr
+  - name: redis
+    service: valkey
+  - name: sendmail
+    service: mailpit
+  - name: otel
+    service: otel-collector
+  workloads:
+  - name: main
+    containers:
+    - name: php
+      env:
+      - name: PHP_MEMORY_LIMIT
+        value: 512M
+
+# - name: varnish
+#   title: Varnish
+#   service: drupal-varnish
+#   links:
+#   - name: backend
+#     service: nginx
+  
+- name: vinyl
+  title: Vinyl
+  service: drupal-vinyl
+  links:
+  - name: backend
+    service: nginx
+
+- name: nginx
+  title: Nginx
+  service: drupal12-nginx
+  required: true
+  links:
+  - name: backend
+    service: php
+
+- name: mariadb
+  title: MariaDB
+  service: mariadb
+  tokens:
+  - name: db_backup_ignore_tables
+    value: 'cache_%;cachetags;search_dataset;search_index;search_total;semaphore'
+  volumes:
+  - name: data
+    size: 10
+  env:
+  - name: MYSQL_TRANSACTION_ISOLATION
+    value: READ-COMMITTED
+
+- name: files-nfs
+  title: Files NFS Storage
+  service: nfs-provisioner
+  volumes:
+  - name: data
+    size: 15
+
+# Search API Solr does not support Drupal 12 yet.
+- name: solr
+  title: Solr
+  service: solr
+  disabled: true  
+  links: 
+  - name: zookeeper
+    service: zookeeper
+
+- name: valkey
+  required: false
+  title: Valkey
+  service: valkey
+
+- name: gotenberg
+  required: false
+  disabled: true
+  title: Gotenberg
+  service: gotenberg
+
+- name: mailpit
+  title: Mailpit
+  service: mailpit
+
+- name: opensmtpd
+  disabled: true
+  title: OpenSMTPD
+  service: opensmtpd
+
+- name: zookeeper
+  title: ZooKeeper (Solr)
+  disabled: true  
+  service: zookeeper
+
+# Drupal 12 requires PostgreSQL 18 or newer.
+- name: postgres
+  title: PostgreSQL
+  service: postgres
+  disabled: true
+  options:
+  - version: '18'
+    default: true
+  - version: '19'
+  tokens:
+  - name: exclude_tables
+    value: 'cache_*;cachetags;search_dataset;search_index;search_total;semaphore'
+  volumes:
+  - name: data
+    size: 10
+
+- name: cloud-mysql
+  title: Cloud MySQL
+  service: cloud-mysql
+  disabled: true
+  options:
+  - version: '8'
+
+- name: otel-collector
+  title: OpenTelemetry Collector
+  service: opentelemetry-collector
+  disabled: true
+  # The application sends telemetry to the Collector inside the environment only.
+  endpoints:
+  - name: otlp
+    ports:
+    - name: otlp-http
+      private: true
+
+tokens:
+- name: random_token
+  generate:
+    regex: '[0-9a-z]{5,10}'
